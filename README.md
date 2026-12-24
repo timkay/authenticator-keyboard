@@ -2,7 +2,7 @@
 
 # Authenticator Keyboard
 
-Your Android phone can type a one-time sign-in code on your computer. Pair it once as a Bluetooth keyboard, click the code field on your computer, then **touch and hold** the account on your phone. No desktop app or browser extension is required.
+Replaces Google Authenticator. Your phone sends the code to your laptop via bluetooth keyboard. Long press to send.
 
 <p align="center">
   <img src="screenshots/overview.png" width="340" alt="Authenticator Keyboard connected to an example laptop, with six sample accounts, two favorites and countdown timers">
