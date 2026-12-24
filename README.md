@@ -27,3 +27,8 @@ Bluetooth keyboard mode requires Android 9 or later and a phone that supports th
 Built with [Nicotine](https://github.com/timkay/nicotine).
 
 For an Android test build, follow the [installation instructions](DEVELOPMENT.md).
+
+## License
+
+Copyright (c) 2026 Tim Kay. Licensed under the [MIT License](LICENSE).
+Third-party components retain their own copyright notices and licenses.
