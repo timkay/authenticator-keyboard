@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Authenticator Keyboard</title><style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;padding:14px;font:16px system-ui;background:var(--theme-background,#f5f6fa);color:var(--theme-text,#222638)}
+header{display:flex;align-items:center;gap:12px}header svg{width:42px;height:42px}h1{font-size:23px;flex:1;margin:6px 0}
+button,select,input{font:inherit;color:inherit}button,select,.field input{min-height:44px;padding:10px;border-radius:8px;border:1px solid var(--theme-border,#aaa);background:var(--theme-surface,#fff)}button{cursor:pointer}button:disabled{opacity:.45}
+#menu-button{border:0;background:none;font-size:24px}#menu{position:absolute;right:20px;z-index:20;background:var(--theme-surface,#fff);padding:8px;box-shadow:0 3px 15px #0003}#menu button{display:block;border:0;width:100%;text-align:left}
+select{width:100%;margin:10px 0}.actions{display:flex;gap:10px;flex-wrap:wrap}.connection{display:flex;align-items:center;gap:10px;min-height:48px}#connect{flex:none}#status{flex:1;min-width:0;min-height:40px;display:flex;align-items:center;margin:0;font-size:14px}p{margin:10px 0;line-height:1.35}.hint{color:var(--theme-muted,#626775);font-size:14px}
+dialog{background:var(--theme-surface,#fff);color:inherit;border:1px solid #aaa;border-radius:12px;width:calc(100% - 40px);max-width:400px;padding:22px}dialog::backdrop{background:#0007}.footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.check{display:flex;gap:12px;align-items:center;min-height:48px}.check input{width:22px;height:22px}
+#auth-lock{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
+#backup-confirm-field[hidden]{display:none}
+#account-error:not([hidden]){position:fixed;z-index:30;left:16px;bottom:20px;max-width:calc(100% - 104px);margin:0;padding:10px 14px;border-radius:8px;background:var(--theme-surface,#fff);color:var(--theme-error,#b3261e);box-shadow:0 2px 10px #0004}
+.field{display:block;margin:12px 0}.field input{display:block;width:100%;margin-top:4px}.field select{margin:4px 0} .error{color:var(--theme-error,#b3261e);min-height:1.4em}
+.test-send{display:flex;gap:10px;margin-top:10px}.test-send input{flex:1;min-width:0;width:auto;height:44px;padding:10px;font:inherit;color:inherit;background:var(--theme-surface,#fff);border:1px solid var(--theme-border,#aaa);border-radius:8px}
+#accounts{margin:12px -14px 64px}.account{position:relative;overflow:hidden;border-bottom:1px solid var(--theme-border,#ddd);touch-action:pan-y}.account-send{position:relative;display:block;width:100%;border:0;border-radius:0;background:var(--theme-background,#f5f6fa);text-align:left;padding:10px 16px;min-height:76px;transition:transform .16s ease;touch-action:pan-y}.account.dragging .account-send{transition:none}.account-label{display:block;font-size:14px}.account-code{display:block;font-size:30px;line-height:1.3;letter-spacing:.04em;color:var(--theme-accent,#1a73e8);font-variant-numeric:tabular-nums}.remaining{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:conic-gradient(transparent calc((100 - var(--progress, 0)) * 1%), var(--theme-accent,#1a73e8) 0);font-size:0}.remove-account{position:absolute;inset:0 0 0 auto;width:100%;border:0;border-radius:0;background:#c62828;color:white;text-align:right;padding:0 25px}.remove-account svg{width:24px;height:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.account-action{position:absolute;top:0;bottom:0;width:100%;border:0;border-radius:0;color:white;padding:0 25px}.account-action svg{width:24px;height:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.account-action.edit{left:0;background:#7541a0;text-align:left}.account-action.remove{right:0;background:#c62828;text-align:right}.account-action[hidden]{display:none}
+html[data-nicotine-theme] .account-action.edit{background-color:#7541a0!important;color:white!important}html[data-nicotine-theme] .account-action.remove{background-color:#c62828!important;color:white!important}html[data-nicotine-theme] .account-send{background-color:var(--theme-background)!important}
+.account-face{position:relative;transition:transform .16s ease}.account.dragging .account-face{transition:none}
+.account-send{padding-right:90px;transition:none}
+.account-favorite{position:absolute;right:38px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--theme-text,#333)}
+.account-favorite svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+html[data-nicotine-theme] .account-favorite{background-color:transparent!important}
+.account-favorite[aria-pressed="true"] svg{fill:#fbbc04;stroke:#a87300}
+#search{display:none}body.authenticator header{background:var(--theme-surface,#f1f3f4);border-radius:28px;padding:0 6px;min-height:48px;gap:4px}body.authenticator header h1{display:none}body.authenticator header svg{order:3;width:28px;height:28px;margin:0 8px}body.authenticator #menu-button{order:0}body.authenticator #search{display:block;order:1;flex:1;min-width:0;border:0;outline:0;background:none;padding:10px;font-size:16px}body.authenticator #account-status{order:2;display:flex;align-items:center;gap:4px;max-width:32%;min-width:24px;min-height:36px;padding:0 4px;border:0;background:none;font-size:14px}body.authenticator #account-status[hidden]{display:none}#paired-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.authenticator #account-status::after{content:'●';font-size:17px;color:var(--theme-muted,#666)}body.authenticator #account-status.connected::after{color:var(--theme-accent,#1a73e8)}
+body.authenticator{padding-top:62px}body.authenticator header{position:fixed;top:14px;left:14px;right:14px;z-index:10}#clear-search{display:none}body.authenticator #clear-search{display:block;order:2;width:40px;min-height:40px;padding:0;border:0;background:transparent;font-size:24px}body.authenticator #account-status{order:3}body.authenticator header svg{order:4}#search::-webkit-search-cancel-button{display:none}
+#add{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border:0;border-radius:18px;font-size:32px;background:var(--theme-accent,#3867bf);color:var(--theme-background,#fff);box-shadow:0 2px 8px #0003}
+#add-choice{position:fixed;inset:auto 23px 91px auto;width:auto;max-width:calc(100% - 40px);margin:0;padding:0;border:0;background:transparent;overflow:visible}
+html[data-nicotine-theme] dialog#add-choice{background-color:transparent!important}
+#add-choice::backdrop{background:#0005}
+#add-choice .actions{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+#add-choice .actions button{display:flex;align-items:center;gap:7px;min-height:39px;padding:0;border:0;background:transparent;white-space:nowrap}
+html[data-nicotine-theme] #add-choice .actions button{background-color:transparent!important}
+#add-choice .choice-label{padding:5px 12px;border-radius:6px;background:var(--theme-surface,#fff);color:var(--theme-text,#202124);font-size:14px;line-height:16px;box-shadow:0 2px 5px #0003}
+#add-choice .choice-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#ffdaa0;color:#554020;box-shadow:0 2px 6px #0004}
+#add-choice .choice-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#add-close{position:fixed;right:20px;bottom:20px;width:56px;height:56px;min-height:56px;padding:0;border:0;border-radius:18px;font-size:30px;line-height:1;box-shadow:0 2px 8px #0003}
+html[data-nicotine-theme] button#add-close{background-color:var(--theme-surface)!important;color:var(--theme-muted)!important}
+#add-choice .error:empty{display:none}
+body.setup-mode #initial-settings,body.starting #initial-settings{display:none}
+body:not(.authenticator):not(.share-mode){display:flex;flex-direction:column;min-height:0}
+body:not(.authenticator) #initial-settings{flex:1;min-height:0;overflow-y:auto}
+body:not(.authenticator) #add:not([hidden]){position:static;display:block;flex:none;margin:8px 6px 0 auto}
+#empty-introduction{display:none;max-width:36em;margin:24px 4px;line-height:1.5}
+body.setup-mode #empty-introduction{display:block}
+#add-manual{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;border-radius:0;overflow:auto}
+#add-manual form{display:flex;flex-direction:column;height:100%}
+#add-manual .manual-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+#add-manual .manual-header h2{font-size:20px;font-weight:400;margin:0}
+#add-manual .manual-back{border:0;background:none;padding:4px;font-size:28px;line-height:1;min-width:40px}
+html[data-nicotine-theme] #add-manual .manual-back{background-color:transparent!important}
+#add-manual .field{margin:0 0 16px}
+#add-manual .field input{height:56px;margin:0;border-radius:4px}
+#add-manual fieldset{margin:0;border:1px solid var(--theme-border,#aaa);border-radius:4px;padding:0 10px}
+#add-manual legend{font-size:12px;color:var(--theme-muted,#626775);padding:0 4px}
+#add-manual fieldset select{border:0;background:none;height:43px;margin:0;padding:0 4px}
+#add-manual .footer{margin-top:auto}
+#add-manual .footer button{width:100%;border-radius:24px}
+html[data-nicotine-theme] #add-manual .footer button{background-color:var(--theme-accent)!important;color:var(--theme-background)!important}
+body.share-mode> :not(#share-status):not(#open-controls):not(script){display:none!important}#open-controls,#share-status{display:none}body.share-mode #open-controls,body.share-mode #share-status{display:block}
+html.scanning,html.scanning[data-nicotine-theme],body.scanning{background:transparent!important}body.scanning> :not(#scanner):not(script){visibility:hidden}body.scanning dialog::backdrop{background:transparent!important;pointer-events:none}
+#scanner{display:none;position:fixed;inset:0;color:#fff;z-index:100;align-items:center;justify-content:center}
+body.scanning #scanner{display:flex}#scanner-title{position:absolute;top:16px;left:60px;right:60px;text-align:center;font-size:14px}
+#scanner button{position:absolute;top:12px;width:40px;height:40px;min-height:40px;border:0;border-radius:50%;padding:0;background:#fff;color:#666;font-size:25px}
+#scanner-close{left:16px}#scanner-torch{right:16px}#scanner-torch[aria-pressed=true]{color:#1a73e8}
+#scanner-frame{width:min(60vw,45vh);aspect-ratio:1;position:relative}#scanner-frame i{position:absolute;width:30%;height:30%;border:3px solid;border-radius:24px}
+#scanner-frame i:nth-child(1){top:0;left:0;border-color:#4285f4 transparent transparent #4285f4;border-bottom:0;border-right:0;border-radius:24px 0 0 0}
+#scanner-frame i:nth-child(2){top:0;right:0;border-color:#fbbc04 #fbbc04 transparent transparent;border-bottom:0;border-left:0;border-radius:0 24px 0 0}
+#scanner-frame i:nth-child(3){bottom:0;right:0;border-color:transparent #ea4335 #ea4335 transparent;border-top:0;border-left:0;border-radius:0 0 24px 0}
+#scanner-frame i:nth-child(4){bottom:0;left:0;border-color:transparent transparent #34a853 #34a853;border-top:0;border-right:0;border-radius:0 0 0 24px}
+#scanner-footer{position:absolute;bottom:20px;font-size:14px;text-shadow:0 1px 4px #000}
+</style></head><body class="starting">
+<header><!-- logo --><h1>Authenticator Keyboard</h1><input id="search" type="search" aria-label="Search codes" placeholder="Search…"><button id="clear-search" type="button" aria-label="Clear search">×</button><button id="account-status" aria-label="Connection status" hidden><span id="paired-name"></span></button><button id="menu-button" aria-label="Menu" aria-expanded="false">☰</button></header>
+<nav id="menu" hidden><button id="export-backup">Back up codes…</button><button data-dialog="about">About…</button><button id="quit">Quit Authenticator Keyboard</button></nav>
+<div id="initial-settings"></div>
+<div id="empty-introduction"><p>Add an account to generate one-time codes. Your favorite and recently used codes appear first.</p><ul><li>Long press — send code via Bluetooth keyboard</li><li>Tap — copy code to clipboard</li></ul></div>
+<div id="auth-lock" hidden><button id="unlock">Unlock</button></div><p id="auth-error" class="error" role="status" hidden></p>
+<p id="account-error" class="error" role="status" hidden></p>
+<section id="accounts" aria-label="Authenticator codes" hidden></section>
+<button id="add" aria-label="Add a code">+</button>
+<dialog id="settings"><h2>Settings</h2><div id="keyboard-settings">
+<p>Share a code with Authenticator Keyboard to type it on your connected computer.</p>
+<label for="devices">Paired computers</label><select id="devices" aria-label="Paired computer"></select>
+<div class="connection"><button id="connect">Connect</button><p id="status" role="status"></p></div>
+<form id="test-send" class="test-send"><input id="text" aria-label="Text to type" value="Hello, World!" maxlength="4096"><button id="send" type="submit" disabled>Send</button></form>
+<label class="check"><input id="enter" type="checkbox">Send Enter after contents</label>
+<p class="hint">Authenticator Keyboard is a Bluetooth keyboard that types what you share with it to your paired computer. Shared text uses an English (US) keyboard layout.</p>
+</div><div class="footer settings-close"><button data-close>Close</button></div></dialog>
+<dialog id="add-choice" aria-label="Add a code"><div class="actions"><button id="scan"><span class="choice-label">Scan a QR code</span><span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l1.6-2h6.8L17 7h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><button id="import-image"><span class="choice-label">Import QR image</span><span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></span></button><button id="restore-backup"><span class="choice-label">Restore backup</span><span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM15 4v4h4M12 10v7m-3-3 3 3 3-3"/></svg></span></button><button id="manual"><span class="choice-label">Enter a setup key</span><span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="M5 9h.1M8 9h.1M11 9h.1M14 9h.1M17 9h.1M5 12h.1M8 12h.1M11 12h.1M14 12h.1M17 12h.1M7 15h9"/></svg></span></button></div><button id="add-close" data-close aria-label="Close">×</button><p id="scan-error" class="error" role="status"></p></dialog>
+<dialog id="add-manual"><form id="add-form"><div class="manual-header"><button class="manual-back" type="button" data-close aria-label="Back">←</button><h2>Enter code details</h2></div><label class="field"><input id="account-name" aria-label="Code name" placeholder="Code name" autocomplete="off" required></label><label class="field"><input id="account-secret" aria-label="Your key" placeholder="Your key" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><fieldset><legend>Type of key</legend><select id="account-type"><option value="totp">Time based</option><option value="hotp">Counter based</option></select></fieldset><p id="add-error" class="error" role="status"></p><div class="footer"><button type="submit">Add</button></div></form></dialog>
+<dialog id="edit-dialog"><form id="edit-form"><h2>Edit code name</h2><label class="field">Code name<input id="edit-name" required autocomplete="off"></label><p id="edit-error" class="error" role="status"></p><div class="footer"><button type="button" data-close>Cancel</button><button type="submit">Save</button></div></form></dialog>
+<dialog id="remove-dialog"><h2>⚠ <span id="remove-description"></span></h2><p>You will lose the sign-in codes for this account. You may need its setup key to add it again.</p><div class="footer"><button data-close>Cancel</button><button id="remove-confirm">Remove account</button></div></dialog>
+<dialog id="backup-dialog"><form id="backup-form"><h2 id="backup-title">Back up codes</h2><p id="backup-help"></p><label class="field">Backup password<input id="backup-password" type="password" autocomplete="off" maxlength="1024" required></label><label id="backup-confirm-field" class="field">Confirm password<input id="backup-confirm" type="password" autocomplete="off" maxlength="1024"></label><p id="backup-message" role="status"></p><div class="footer"><button type="button" data-close>Close</button><button id="backup-submit" type="submit">Save backup…</button></div></form></dialog>
+<dialog id="about"><h2>Authenticator Keyboard</h2><p>Version <!-- version --></p><p>By Tim Kay · Thing Control</p><p>Built with Nicotine.</p><div class="footer"><button data-close>Close</button></div></dialog>
+<p id="share-status" role="status"></p><button id="open-controls" type="button">Open app</button>
+<div id="scanner"><button id="scanner-close" aria-label="Close scanner">×</button><div id="scanner-title">Scan code</div><button id="scanner-torch" aria-label="Flashlight" aria-pressed="false">ϟ</button><div id="scanner-frame"><i></i><i></i><i></i><i></i></div><div id="scanner-footer">Scanned on behalf of Authenticator Keyboard</div></div>
+<script>/* view */</script></body></html>

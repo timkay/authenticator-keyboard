@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 192 192" role="img" aria-label="Authenticator Keyboard">
+  <rect width="192" height="192" rx="44" fill="#0C3042"/>
+  <g fill="none" stroke="#86F1D3" stroke-width="8" stroke-linecap="round">
+    <path d="M52 39 C74 18 107 16 131 32"/>
+    <path d="M144 44 C162 64 156 89 165 105"/>
+    <path d="M29 102 C42 86 27 62 60 46 C92 26 136 42 144 72 C147 86 145 96 155 117"/>
+    <path d="M40 116 C51 103 49 92 51 79 C54 60 72 48 90 48"/>
+    <path d="M105 50 C124 54 132 68 132 86 C133 101 137 109 143 120"/>
+    <path d="M55 121 C59 115 62 108 63 100"/>
+    <path d="M64 86 C65 55 115 51 119 83 C120 102 124 110 130 121"/>
+    <path d="M71 121 C82 101 70 76 91 74 C101 73 106 80 106 90"/>
+    <path d="M108 102 Q110 114 115 121"/>
+    <path d="M86 121 Q92 103 91 88"/>
+  </g>
+  <g fill="#FFD174">
+    <rect x="43" y="136" width="16" height="11" rx="3"/>
+    <rect x="65" y="136" width="16" height="11" rx="3"/>
+    <rect x="87" y="136" width="16" height="11" rx="3"/>
+    <rect x="109" y="136" width="16" height="11" rx="3"/>
+    <rect x="131" y="136" width="16" height="11" rx="3"/>
+    <rect x="63" y="154" width="64" height="10" rx="4"/>
+  </g>
+</svg>

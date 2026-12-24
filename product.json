@@ -1,0 +1,23 @@
+{
+  "app": "authenticator-keyboard",
+  "tests": [
+    "apps/authenticator-keyboard/tests/account-handoff.mjs",
+    "apps/authenticator-keyboard/tests/account-policy.mjs",
+    "apps/authenticator-keyboard/tests/accounts.mjs",
+    "apps/authenticator-keyboard/tests/authentication.mjs",
+    "apps/authenticator-keyboard/tests/backup-handoff.mjs",
+    "apps/authenticator-keyboard/tests/backup-job.mjs",
+    "apps/authenticator-keyboard/tests/controller.mjs",
+    "apps/authenticator-keyboard/tests/google-authenticator-import.mjs",
+    "apps/authenticator-keyboard/tests/hid.mjs",
+    "apps/authenticator-keyboard/tests/keyboard-handoff.mjs",
+    "apps/authenticator-keyboard/tests/keyboard-sender.mjs",
+    "apps/authenticator-keyboard/tests/keyboard.mjs",
+    "apps/authenticator-keyboard/tests/otp.mjs",
+    "apps/authenticator-keyboard/tests/otpauth.mjs",
+    "apps/authenticator-keyboard/tests/presentation.mjs",
+    "apps/authenticator-keyboard/tests/qr-image.mjs",
+    "apps/authenticator-keyboard/tests/share-queue.mjs",
+    "apps/authenticator-keyboard/tests/share.mjs"
+  ]
+}

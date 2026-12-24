@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+let records = [];
+let writes = 0;
+globalThis.nicotine = {platform:'android'};
+globalThis.Native = {library:() => ({})};
+globalThis.__jni = {host:{}, findClass:name => name, bind:() => { throw Error('Unexpected JNI binding'); }};
+const {Authenticator} = await import('../authenticator.js');
+let id = 0;
+const vault = {snapshot:() => records.map(value => ({...value})), save:value => {records = value; writes++;}};
+const controller = Object.assign(Object.create(Authenticator.prototype), {accounts:vault, requireAccounts() {}, newAccountId:() => `id-${++id}`});
+const unicode = '{"label":"Café 🔑"}';
+const {encodeText} = await import('../../../js/nicotine/secure-input/android/vault.js');
+const {decodeUTF8} = await import('../../../js/utf8.js');
+assert.deepEqual(encodeText(unicode), [...Buffer.from(unicode)]);
+assert.equal(decodeUTF8(encodeText(unicode)), unicode);
+controller.addAccount('  Sample  ', 'MY======', 'totp');
+assert.equal(records[0].label, 'Sample');
+assert.equal(records[0].counter, '0');
+controller.addUri('otpauth://hotp/Test?secret=MY&counter=9007199254740993');
+assert.equal(records[0].counter, '9007199254740993');
+assert.throws(() => controller.addAccount('Bad', 'MZ', 'totp'), /Invalid setup key/);
+assert.throws(() => controller.addAccount('Sample', 'MY', 'totp'), /already added/);
+assert.equal(writes, 2);
+const field = (tag, value) => Buffer.concat([Buffer.from([tag, value.length]), value]);
+const entry = (secret, name) => Buffer.concat([
+  field(10, Buffer.from(secret)), field(18, Buffer.from(name)), Buffer.from([32, 1, 40, 1, 48, 2]),
+]);
+const payload = Buffer.concat([field(10, entry('a', 'One')), field(10, entry('b', 'Two')), field(10, entry('a', 'One'))]);
+controller.addUri('otpauth-migration://offline?data=' + encodeURIComponent(payload.toString('base64')));
+assert.deepEqual(records.map(value => value.label), ['One', 'Two', 'Test', 'Sample']);
+const invalid = Buffer.concat([field(10, entry('a', 'One')), field(10, entry('', 'Invalid'))]);
+assert.throws(() => controller.addUri('otpauth-migration://offline?data=' + encodeURIComponent(invalid.toString('base64'))), /Enter a setup key/);
+assert.equal(writes, 3, 'Do not write any part of an invalid multi-account export');
+console.log('Account validation handoff passed');

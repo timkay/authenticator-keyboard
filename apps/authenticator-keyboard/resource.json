@@ -1,0 +1,46 @@
+{
+  "title": "Authenticator Keyboard",
+  "version": "0.1.0",
+  "identifier": "com.thingcontrol.authenticatorkeyboard",
+  "executable": "AuthenticatorKeyboard",
+  "description": "Generate one-time codes and type them on a paired computer with an Android phone.",
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "publish": true,
+  "assets": [
+    "index.html",
+    "view.js",
+    "icon.svg",
+    "README.md",
+    "image-picker.js"
+  ],
+  "android": {
+    "activity": "org.nicotine.android.HostActivity",
+    "package": "com.thingcontrol.authenticatorkeyboard",
+    "permissions": [
+      "android.permission.BLUETOOTH",
+      "android.permission.BLUETOOTH_ADMIN",
+      "android.permission.BLUETOOTH_CONNECT",
+      "android.permission.CAMERA"
+    ],
+    "website_package": "com.thingcontrol.authenticatorkeyboard",
+    "website_certificate_sha256": "18e36907786f9bcae07c9f3313a98cf28a22bad0f8fd5f94ed2207a4453c4e77",
+    "version_code": 10000
+  },
+  "privacy_policy": "https://nicotine.thingcontrol.com/privacy",
+  "ios": {
+    "target": "AuthenticatorKeyboard",
+    "minimum_version": "16.0",
+    "device_families": [
+      1,
+      2
+    ],
+    "identifier": "com.thingcontrol.authenticatorkeyboard"
+  },
+  "plist": {
+    "NSFaceIDUsageDescription": "Unlock your authenticator codes.",
+    "NSCameraUsageDescription": "Read an authenticator setup QR code."
+  }
+}
