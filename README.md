@@ -7,7 +7,7 @@ Replaces Google Authenticator. Your phone sends the code to your laptop via blue
 | App | Package size |
 |---|---:|
 | Google Authenticator 7.2 | 4.7 MB |
-| Authenticator Keyboard 0.1.1 | 927 KB |
+| Authenticator Keyboard 0.1.2 | 931 KB |
 
 **Authenticator Keyboard is 80% smaller**, while also providing enhancements and Bluetooth keyboard functionality.
 
@@ -53,7 +53,7 @@ The biggest accomplishment is that **Authenticator Keyboard demonstrates the pur
 - **Unmodified runtime.** Both compiled components are byte-for-byte identical to those in Checklist.
 - **JavaScript QR decoding.** Camera scanning and image import without ZXing.
 - **Native Google Play integration.** Update detection through Android Binder and the existing JavaScript bridge, eliminating four bundled Google libraries.
-- **Small package.** 927 KB signed ARM64 APK, before Google Play processing.
+- **Small package.** 931 KB signed ARM64 APK, before Google Play processing.
 
 ### Nicotine framework
 
@@ -75,9 +75,9 @@ The biggest accomplishment is that **Authenticator Keyboard demonstrates the pur
 - Repeatable Google Play closed-testing submission.
 - Automated version-code and release validation.
 - Website integration with Google Play enrollment and signed source downloads.
-- Authenticator Keyboard 0.1.0 installed through Play, with 0.1.1 submitted for the update test.
+- Authenticator Keyboard 0.1.2 submitted to the Google Play closed test.
 
-End-to-end update delivery through Google Play is still being verified.
+Google Play’s protected APKs contain modified Android bytecode. The native library and signed JavaScript bundle match the developer APK. End-to-end update delivery on a tester’s phone remains unverified.
 
 ## Development
 
