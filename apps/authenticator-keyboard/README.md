@@ -45,8 +45,8 @@ import rules, backup format, Bluetooth keyboard mapping and share timing.
 starting the window. The app never imports Java or native APIs.
 
 The Android service uses the system biometric prompt, Keystore, AtomicFile,
-the document picker, Bluetooth HID and the camera. ZXing decodes QR images
-locally. The foreground share window stays minimal for 700 ms before showing
+the document picker, Bluetooth HID and the camera. Camera frames and saved QR
+images are decoded locally in JavaScript. The foreground share window stays minimal for 700 ms before showing
 connection status. Android can associate other Bluetooth profiles with a paired
 computer. The app cannot force the device to use a keyboard-only connection.
 

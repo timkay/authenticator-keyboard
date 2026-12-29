@@ -1,6 +1,6 @@
 {
   "title": "Authenticator Keyboard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "com.thingcontrol.authenticatorkeyboard",
   "executable": "AuthenticatorKeyboard",
   "description": "Generate one-time codes and type them on a paired computer with an Android phone.",
@@ -27,7 +27,7 @@
     ],
     "website_package": "com.thingcontrol.authenticatorkeyboard",
     "website_certificate_sha256": "18e36907786f9bcae07c9f3313a98cf28a22bad0f8fd5f94ed2207a4453c4e77",
-    "version_code": 10000
+    "version_code": 10001
   },
   "privacy_policy": "https://nicotine.thingcontrol.com/privacy",
   "ios": {
