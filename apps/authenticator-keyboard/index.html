@@ -69,9 +69,16 @@ body.scanning #scanner{display:flex}#scanner-title{position:absolute;top:16px;le
 #scanner-frame i:nth-child(3){bottom:0;right:0;border-color:transparent #ea4335 #ea4335 transparent;border-top:0;border-left:0;border-radius:0 0 24px 0}
 #scanner-frame i:nth-child(4){bottom:0;left:0;border-color:transparent transparent #34a853 #34a853;border-top:0;border-right:0;border-radius:0 0 0 24px}
 #scanner-footer{position:absolute;bottom:20px;font-size:14px;text-shadow:0 1px 4px #000}
+#transfer-list{max-height:40vh;overflow:auto;margin:8px 0}
+#transfer-list label{overflow-wrap:anywhere;border-bottom:1px solid var(--theme-border,#aaa)}
+#transfer-dialog,#qr-dialog{padding:16px;max-height:94vh;overflow:auto}
+#qr-dialog{text-align:center}
+#qr-dialog canvas{display:block;width:100%;max-width:min(360px,52vh);margin:auto;image-rendering:pixelated;background:white}
+#qr-dialog .footer{justify-content:center;flex-wrap:wrap;margin-top:12px}
+#transfer-dialog h2,#qr-dialog h2{margin:0;font-size:20px}
 </style></head><body class="starting">
 <header><!-- logo --><h1>Authenticator Keyboard</h1><input id="search" type="search" aria-label="Search codes" placeholder="Search…"><button id="clear-search" type="button" aria-label="Clear search">×</button><button id="account-status" aria-label="Connection status" hidden><span id="paired-name"></span></button><button id="menu-button" aria-label="Menu" aria-expanded="false">☰</button></header>
-<nav id="menu" hidden><button id="export-backup">Back up codes…</button><button data-dialog="about">About…</button><button id="quit">Quit Authenticator Keyboard</button></nav>
+<nav id="menu" hidden><button id="export-qr">Export accounts…</button><button id="export-backup">Back up codes…</button><button data-dialog="about">About…</button><button id="quit">Quit Authenticator Keyboard</button></nav>
 <div id="initial-settings"></div>
 <div id="empty-introduction"><p>Add an account to generate one-time codes. Your favorite and recently used codes appear first.</p><ul><li>Long press — send code via Bluetooth keyboard</li><li>Tap — copy code to clipboard</li></ul></div>
 <div id="auth-lock" hidden><button id="unlock">Unlock</button></div><p id="auth-error" class="error" role="status" hidden></p>
@@ -90,6 +97,22 @@ body.scanning #scanner{display:flex}#scanner-title{position:absolute;top:16px;le
 <dialog id="add-manual"><form id="add-form"><div class="manual-header"><button class="manual-back" type="button" data-close aria-label="Back">←</button><h2>Enter code details</h2></div><label class="field"><input id="account-name" aria-label="Code name" placeholder="Code name" autocomplete="off" required></label><label class="field"><input id="account-secret" aria-label="Your key" placeholder="Your key" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><fieldset><legend>Type of key</legend><select id="account-type"><option value="totp">Time based</option><option value="hotp">Counter based</option></select></fieldset><p id="add-error" class="error" role="status"></p><div class="footer"><button type="submit">Add</button></div></form></dialog>
 <dialog id="edit-dialog"><form id="edit-form"><h2>Edit code name</h2><label class="field">Code name<input id="edit-name" required autocomplete="off"></label><p id="edit-error" class="error" role="status"></p><div class="footer"><button type="button" data-close>Cancel</button><button type="submit">Save</button></div></form></dialog>
 <dialog id="remove-dialog"><h2>⚠ <span id="remove-description"></span></h2><p>You will lose the sign-in codes for this account. You may need its setup key to add it again.</p><div class="footer"><button data-close>Cancel</button><button id="remove-confirm">Remove account</button></div></dialog>
+<dialog id="transfer-dialog" aria-labelledby="transfer-title">
+<h2 id="transfer-title">Export accounts</h2>
+<p>Choose accounts to copy to another phone. You’ll be asked to unlock again before the QR codes appear.</p>
+<p><strong>Keep QR codes private.</strong> Anyone who scans them can generate your codes.</p>
+<button id="transfer-all">Select all</button>
+<div id="transfer-list"></div>
+<p id="transfer-note" hidden>Custom time intervals cannot be transferred by QR. Use an encrypted backup instead.</p>
+<div class="footer"><button data-close>Cancel</button><button id="transfer-start" class="primary" disabled>Show QR codes</button></div>
+</dialog>
+<dialog id="qr-dialog" aria-labelledby="qr-title">
+<h2 id="qr-title" aria-live="polite"></h2>
+<p>On the other phone, scan with Authenticator Keyboard or use Import accounts in Google Authenticator.</p>
+<canvas id="transfer-code" aria-label="Account transfer QR code"></canvas>
+<p>Keep this code private. Your accounts stay on this phone.</p>
+<div class="footer"><button id="qr-prev">Previous</button><button id="qr-next">Next</button><button data-close>Done</button></div>
+</dialog>
 <dialog id="backup-dialog"><form id="backup-form"><h2 id="backup-title">Back up codes</h2><p id="backup-help"></p><label class="field">Backup password<input id="backup-password" type="password" autocomplete="off" maxlength="1024" required></label><label id="backup-confirm-field" class="field">Confirm password<input id="backup-confirm" type="password" autocomplete="off" maxlength="1024"></label><p id="backup-message" role="status"></p><div class="footer"><button type="button" data-close>Close</button><button id="backup-submit" type="submit">Save backup…</button></div></form></dialog>
 <dialog id="about"><h2>Authenticator Keyboard</h2><p>Version <!-- version --></p><p>By Tim Kay · Thing Control</p><p>Built with Nicotine.</p><div class="footer"><button data-close>Close</button></div></dialog>
 <p id="share-status" role="status"></p><button id="open-controls" type="button">Open app</button>

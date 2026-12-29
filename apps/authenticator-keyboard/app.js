@@ -80,6 +80,9 @@ class AuthenticatorKeyboard extends SecureInputWindow {
       else if(message.action==='scan-cancel') this.device.cancelScan();
       else if(message.action==='scan-torch') this.device.torch();
       else if(message.action==='import-image') { this.codes.requireAccounts(); this.device.importImage(); }
+      else if(message.action==='export-qr') this.codes.startTransfer(message.ids);
+      else if(message.action==='transfer-page') this.codes.showTransfer(message.index);
+      else if(message.action==='cancel-transfer') this.codes.cancelTransfer();
       else if(message.action==='choose-backup') this.codes.chooseBackup();
       else if(message.action==='backup' && ['export','restore'].includes(message.mode)) {
         this.codes.backup(message.mode,String(message.password || ''));

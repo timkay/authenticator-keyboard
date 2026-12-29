@@ -110,6 +110,84 @@ element('import-image').onclick = () => {
   if (authUnlocked) send({action:'import-image'});
   else { pendingImport = true; send({action:'unlock'}); }
 };
+const transferList = element('transfer-list');
+const qrDialog = element('qr-dialog');
+let transferTimer;
+function updateSelection() {
+  const count = transferList.querySelectorAll(':checked').length;
+  element('transfer-all').textContent = count === transferList.childElementCount ? 'Clear selection' : 'Select all';
+  element('transfer-all').disabled = !transferList.childElementCount;
+  element('transfer-start').disabled = !count;
+  element('transfer-start').textContent = count ? 'Show QR codes (' + count + ')' : 'Show QR codes';
+}
+element('export-qr').onclick = () => {
+  closeMenu();
+  if (!authUnlocked || !displayedAccounts.length) return;
+  transferList.replaceChildren();
+  element('transfer-note').hidden = true;
+  for (const account of displayedAccounts) {
+    if (account.remaining != null && account.period !== 30) {
+      element('transfer-note').hidden = false;
+      continue;
+    }
+    const label = document.createElement('label');
+    label.className = 'check';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = account.id;
+    box.onchange = updateSelection;
+    label.append(box, account.label);
+    transferList.append(label);
+  }
+  updateSelection();
+  element('transfer-dialog').showModal();
+};
+element('transfer-all').onclick = () => {
+  const select = !!transferList.querySelector(':not(:checked)[type=checkbox]');
+  for (const box of transferList.querySelectorAll('input')) box.checked = select;
+  updateSelection();
+};
+element('transfer-start').onclick = () => {
+  const ids = [...transferList.querySelectorAll(':checked')].map(box => box.value);
+  element('transfer-dialog').close();
+  send({action:'export-qr', ids});
+};
+element('transfer-dialog').onclose = () => transferList.replaceChildren();
+window.clearTransfer = () => {
+  clearTimeout(transferTimer);
+  element('transfer-code').width = 0;
+  if (qrDialog.open) qrDialog.close();
+};
+qrDialog.onclose = () => {
+  window.clearTransfer();
+  send({action:'cancel-transfer'});
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) window.clearTransfer();
+});
+window.showTransfer = ({rows, index, total}) => {
+  if (!authUnlocked || document.hidden) { send({action:'cancel-transfer'}); return; }
+  const canvas = element('transfer-code');
+  const scale = 8;
+  canvas.width = canvas.height = rows.length * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'black';
+  for (let y = 0; y < rows.length; y++)
+    for (let x = 0; x < rows.length; x++)
+      if (rows[y][x] === '1') ctx.fillRect(x * scale, y * scale, scale, scale);
+  element('qr-title').textContent = total === 1 ? 'Scan to transfer' : 'Scan code ' + (index + 1) + ' of ' + total;
+  element('qr-prev').hidden = index === 0;
+  element('qr-next').hidden = index + 1 === total;
+  element('qr-prev').onclick = () => send({action:'transfer-page', index:index - 1});
+  element('qr-next').onclick = () => send({action:'transfer-page', index:index + 1});
+  if (!qrDialog.open) {
+    qrDialog.showModal();
+    transferTimer = setTimeout(window.clearTransfer, 120000);
+  }
+  qrDialog.scrollTop = 0;
+};
 function openBackup(mode, filename = '') {
   closeMenu();
   if (!authUnlocked) { pendingBackup = mode; send({action:'unlock'}); return; }
@@ -177,6 +255,11 @@ element('edit-form').onsubmit = event => {
   if (editingAccount) send({action:'rename-account', id:editingAccount, label:element('edit-name').value});
 };
 window.actionResult = result => {
+  if (result.error && ['export-qr','transfer-page'].includes(result.action)) {
+    window.clearTransfer();
+    showAccountError(result.error);
+    return;
+  }
   if (result.action === 'scan' && result.error) window.scannerFinished(true);
   if (result.action === 'backup') {
     if (result.error) {
@@ -323,6 +406,11 @@ function renderAccounts(accounts, busy) {
 window.receive = state => {
   const wasUnlocked = authUnlocked;
   authUnlocked = !!state.authUnlocked;
+  element('export-qr').disabled = !authUnlocked || !state.accounts?.length;
+  if (!authUnlocked || state.authForeground === false) {
+    if (element('transfer-dialog').open) element('transfer-dialog').close();
+    if (qrDialog.open) window.clearTransfer();
+  }
   if (wasUnlocked && !authUnlocked) {
     searchFocusedInitially = false;
     autoUnlockRequested = false;
@@ -339,7 +427,7 @@ window.receive = state => {
       openBackup('restore', state.restoreName || 'Selected backup');
     }
   }
-  if ((state.hasAccounts || state.pendingScan || state.pendingRestore) && !authUnlocked && state.authForeground && !state.sharePresentation && !autoUnlockRequested) {
+  if ((state.hasAccounts || state.pendingScan || state.pendingRestore) && !authUnlocked && !state.transferPending && state.authForeground && !state.sharePresentation && !autoUnlockRequested) {
     autoUnlockRequested = true; send({action:'unlock'});
   }
   vaultUnavailable = !!state.vaultError;

@@ -8,6 +8,7 @@
     "apps/authenticator-keyboard/tests/backup-handoff.mjs",
     "apps/authenticator-keyboard/tests/backup-job.mjs",
     "apps/authenticator-keyboard/tests/controller.mjs",
+    "apps/authenticator-keyboard/tests/google-authenticator-export.mjs",
     "apps/authenticator-keyboard/tests/google-authenticator-import.mjs",
     "apps/authenticator-keyboard/tests/hid.mjs",
     "apps/authenticator-keyboard/tests/keyboard-handoff.mjs",

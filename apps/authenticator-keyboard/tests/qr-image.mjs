@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 const android = new URL('../../../js/nicotine/secure-input/android/', import.meta.url);
-const {default:encode} = await import(new URL('qr/index.js',android));
+const {default:encode} = await import(new URL('../qr/index.js',android));
 const resolver = {}, stream = {}, bitmap = {};
 let image, pixels;
 function setImage(value) {

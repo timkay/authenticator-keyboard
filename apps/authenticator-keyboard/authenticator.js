@@ -1,5 +1,6 @@
 import {decodeUTF8} from '../../js/utf8.js';
 import {backupRequest, serializeBackup, readBackup} from './backup-format.js';
+import {transferPages, transferQR} from './google-authenticator-export.js';
 import {parseOtpAuth} from './otpauth.js';
 import {parseGoogleAuthenticatorExport} from './google-authenticator-import.js';
 import {accountName, mergeBackup, setupKeyBytes} from './account-policy.js';
@@ -73,7 +74,62 @@ export class Authenticator {
     } catch (error) {
       app.state = {...app.state, status:error.message};
     }
+    app.state.transferPending = !!this.pendingTransfer;
     app.send();
+    if (this.pendingTransfer) {
+      if (app.state.authError || app.state.vaultError || Date.now() > this.pendingTransfer.until) {
+        this.cancelTransfer();
+      } else if (device.unlocked && device.foreground && this.accounts) {
+        const {ids} = this.pendingTransfer;
+        this.pendingTransfer = null;
+        try {
+          const records = new Map(this.accountSnapshot().map(record => [record.id, record]));
+          const selected = ids.map(id => records.get(id));
+          if (selected.includes(undefined)) throw Error('Accounts changed. Select them again.');
+          const pages = transferPages(selected);
+          const batchId = parseInt(device.newAccountId().replace(/-/g, '').slice(0, 8), 16) & 0x7fffffff;
+          this.transfer = {pages, batchId, until:Date.now() + 120000};
+          this.showTransfer(0);
+        } catch (error) {
+          this.cancelTransfer();
+          app.actionResult('export-qr', error.message);
+        }
+      }
+    }
+    if (this.transfer && (!device.foreground || !device.unlocked || Date.now() > this.transfer.until)) {
+      this.cancelTransfer();
+      app.evaluate('window.clearTransfer()');
+    }
+  }
+  startTransfer(ids) {
+    this.requireAccounts();
+    if (!this.device.foreground || !Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length)
+      throw Error('Select the accounts to transfer.');
+    this.cancelTransfer();
+    // Discard the open vault before requesting fresh device authentication.
+    this.closeAccounts();
+    this.device.authentication?.lock();
+    if (this.device.unlocked) throw Error('Could not lock the vault for transfer.');
+    this.pendingTransfer = {ids, until:Date.now() + 60000};
+    this.app.state.accounts = [];
+    this.app.state.authUnlocked = false;
+    this.app.state.transferPending = true;
+    try { this.device.unlock(); }
+    catch (error) { this.cancelTransfer(); throw error; }
+  }
+  showTransfer(index) {
+    this.requireAccounts();
+    const session = this.transfer;
+    if (!this.device.foreground || !session || Date.now() > session.until ||
+        !Number.isInteger(index) || index < 0 || index >= session.pages.length)
+      throw Error('Start a new transfer.');
+    const rows = transferQR(session.pages, index, session.batchId);
+    this.app.evaluate('window.showTransfer(' + JSON.stringify({rows, index, total:session.pages.length}) + ')');
+  }
+  cancelTransfer() {
+    this.pendingTransfer = null;
+    this.transfer = null;
+    this.app.state.transferPending = false;
   }
   importQR(value) {
     try {
@@ -114,7 +170,11 @@ export class Authenticator {
     if (backupResult) { this.backupResult=backupResult; this.backupPassword=null; }
     app.state.backupResult=this.backupResult || '';
   }
-  lock() { this.closeAccounts(); }
+  lock() {
+    // Android may stop the activity while its credential screen is open.
+    if (!this.device.authentication?.prompting) this.cancelTransfer();
+    this.closeAccounts();
+  }
   ensureUnlocked() {
     if (!this.device.unlocked) throw Error('Unlock the authenticator first');
   }
